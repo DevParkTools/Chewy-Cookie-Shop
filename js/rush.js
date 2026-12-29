@@ -118,7 +118,6 @@ function rushFinalize(p) {
     sfx('ding'); if (R.combo >= 3) sfx('win'); sfx('coin');
     comboPop('+' + pts + (R.combo >= 2 ? '\nx' + R.combo + ' ' + T('combo') : ''), R.combo >= 3);
     if (R.combo >= 3) doShake(CONFIG.shake.stamp * 1.4);
-    if (R.combo >= 2) Look.kick(Math.min(1, 0.4 + R.combo * 0.1));
   } else { sfx('fail'); comboPop(T('rushMiss'), false); }
   if (perfect) setTimeout(() => flashRaw(T('rushPerfect'), 700), 350);
   setPhase('serve');

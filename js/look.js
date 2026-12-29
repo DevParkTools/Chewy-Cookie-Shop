@@ -1,6 +1,5 @@
 'use strict';
 const Look = (() => {
-  const blur = GFX.radial(renderer);
   const ao = GFX.ssao(renderer, scene, 0.5, 1.5);
   GFX.triplanar(cookieMat, 0.55, 0.3, true);
   GFX.triplanar(doughMat, 0.4, 0.16);
@@ -14,11 +13,6 @@ const Look = (() => {
   table.geometry.dispose();
   table.geometry = g;
   return {
-    kick(v) { blur.kick(v); },
-    post(dt) {
-      ao.draw(camera);
-      blur.step(dt);
-      blur.full(blur.k, 0.5, 0.5);
-    }
+    post() { ao.draw(camera); }
   };
 })();
