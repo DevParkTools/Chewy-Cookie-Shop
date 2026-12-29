@@ -1,12 +1,11 @@
 'use strict';
-const qualState = { level: 2, auto: false };
+const qualState = { level: 2 };
 let lowEnd = false;
 try { lowEnd = (navigator.hardwareConcurrency || 8) <= CONFIG.lowEnd.cores || (navigator.deviceMemory || 8) <= CONFIG.lowEnd.memory; } catch (e) { lowEnd = false; }
-function applyQuality(level) {
+function applyQuality() {
+  const level = Math.max(0, (lowEnd ? 1 : 2) - fxTier());
   const q = CONFIG.quality[level];
   qualState.level = level;
-  view.scale = Math.min(view.scale, q.scale);
-  view.qMax = q.scale;
   sun.castShadow = !!(q.shadow && SET.shadow);
   if (sun.shadow.mapSize.x !== q.map) { sun.shadow.mapSize.set(q.map, q.map); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   fxLimit = Math.max(1, Math.min(FXN, q.fx));
@@ -15,13 +14,10 @@ function applyQuality(level) {
 function applySettings() {
   audio.vol.master = SET.mv; audio.vol.bgm = SET.bv; audio.vol.sfx = SET.sv; audio.vib = !!SET.vib;
   audioApplyVol();
-  if (lang !== SET.lang) { lang = SET.lang; refreshTexts(); if (settingsBuilt) refreshSettingsText(); }
-  view.user = SET.rs;
-  qualState.auto = SET.q === 3;
-  applyQuality(SET.q === 3 ? (lowEnd ? 1 : 2) : SET.q);
+  if (lang !== SET.lang) { lang = SET.lang; refreshTexts(); }
+  applyQuality();
   document.body.classList.toggle('cb', !!SET.cb);
   document.body.classList.toggle('one', !!SET.one);
-  $('fps').classList.toggle('hide', !SET.fpsShow);
   applyJoy();
 }
 
@@ -140,7 +136,7 @@ function openImport() {
       Object.assign(KB, SET.keys);
       SET.keys = KB;
       store.save(save);
-      applySettings(); decorApply(); refreshTexts(); settingsBuilt = false; buildSettingsOnce();
+      applySettings(); decorApply(); refreshTexts();
       flash('importOk');
     } catch (e) { flash('importBad'); return false; }
   });
@@ -153,7 +149,7 @@ function askReset() {
     Object.assign(KB, SET.keys);
     SET.keys = KB;
     store.save(save);
-    applySettings(); decorApply(); refreshTexts(); settingsBuilt = false; buildSettingsOnce();
+    applySettings(); decorApply(); refreshTexts();
     toTitle();
   });
 }

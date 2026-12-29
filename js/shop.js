@@ -53,33 +53,22 @@ $('bShopBack').addEventListener('click', () => { sfx('click'); show('shop', fals
 $('bDaily').addEventListener('click', () => { if (save.daily === dayKey()) { flash('dailyDone'); sfx('fail'); } else { sfx('click'); startGame(true); } });
 
 window.addEventListener('keydown', (e) => {
-  if (rebindBtn) {
-    e.preventDefault();
-    if (e.code !== 'Escape') {
-      for (const k in KB) if (KB[k] === e.code && k !== rebindAct) KB[k] = KB[rebindAct];
-      KB[rebindAct] = e.code;
-      persistSettings();
-    }
-    rebindBtn = null; refreshSettingsText();
-    return;
-  }
   if (e.repeat || G.screen === 'error') return;
   const k = e.code;
   const dlgOpen = !$('dlg').classList.contains('hide');
   if (k === KB.pause || k === 'Escape') {
     if (dlgOpen) show('dlg', false);
     else if (!$('help').classList.contains('hide')) show('help', false);
-    else if (!$('settings').classList.contains('hide')) closeSettings();
     else if (photo.on) setPhoto(false);
     else if (G.screen === 'slots') $('bSlotBack').click();
     else if (G.screen === 'play') pauseGame();
     else if (G.screen === 'pause') resumeGame();
     return;
   }
-  if (dlgOpen || !$('settings').classList.contains('hide')) return;
+  if (dlgOpen) return;
   if (k === KB.fs) { toggleFs(); return; }
   if (k === KB.photo) { setPhoto(!photo.on); return; }
-  if (k === KB.help) { show('help', $('help').classList.contains('hide')); return; }
+  if (k === KB.help) { $('help').classList.contains('hide') ? showHelp() : show('help', false); return; }
   if (k === KB.act || k === 'Enter') { if (G.screen === 'ad') return; e.preventDefault(); primary(); }
   else if (G.screen === 'play') {
     if (k === KB.knead) kneadAgain();
@@ -93,5 +82,4 @@ $('bResume').addEventListener('click', resumeGame);
 $('bToTitle').addEventListener('click', toTitle);
 $('bSetTitle').addEventListener('click', () => openSettings());
 $('bSetPause').addEventListener('click', () => openSettings());
-$('bSetClose').addEventListener('click', () => closeSettings());
 $('bHelpClose').addEventListener('click', () => show('help', false));

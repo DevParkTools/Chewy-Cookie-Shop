@@ -10,15 +10,15 @@ function dbgBuild() {
   add('dbgBig', () => { save.level = CONFIG.bigOrders[0]; store.save(save); if (G.screen === 'play') startGame(false); });
   add('dbgAll', () => { save.unlocked = 1023; save.tops = 15; store.save(save); refreshLocks(); });
   const g = add('dbgGod', () => { dbg.god = !dbg.god; g.classList.toggle('on', dbg.god); });
-  SET.fpsShow = 1; $('fps').classList.remove('hide');
+  $('fps').classList.remove('hide');
 }
 const fpsInfo = { acc: 0, n: 0, last: 0 };
 function fpsUpdate(dt) {
-  if (!SET.fpsShow && !dbg.on) return;
+  if (!dbg.on) return;
   fpsInfo.acc += dt; fpsInfo.n++;
   if (fpsInfo.acc < 0.5) return;
   let s = Math.round(fpsInfo.n / fpsInfo.acc) + ' fps · ' + (dt * 1000).toFixed(1) + ' ms';
-  if (dbg.on) s += ' · dc ' + renderer.info.render.calls + ' · tri ' + renderer.info.render.triangles + ' · x' + view.scale.toFixed(2);
+  if (dbg.on) s += ' · dc ' + renderer.info.render.calls + ' · tri ' + renderer.info.render.triangles + ' · x' + renderer.getPixelRatio().toFixed(2);
   $('fps').textContent = s;
   fpsInfo.acc = 0; fpsInfo.n = 0;
 }
@@ -39,16 +39,6 @@ function recoverCheck(dt) {
 }
 
 let clockReset = true, lastT = 0, acc = 0;
-const perf = { n: 0, sum: 0 };
-function perfSample(dt) {
-  perf.sum += dt; perf.n++;
-  if (perf.n < CONFIG.fps.sample) return;
-  const fps = perf.n / perf.sum;
-  perf.n = 0; perf.sum = 0;
-  if (fps < CONFIG.fps.low && view.scale > CONFIG.pixelRatioMin) { view.scale = Math.max(CONFIG.pixelRatioMin, view.scale - CONFIG.fps.step); resize(); }
-  else if (fps < CONFIG.fps.low && qualState.auto && qualState.level > 0) applyQuality(qualState.level - 1);
-  else if (fps > CONFIG.fps.high && view.scale < (view.qMax || 1)) { view.scale = Math.min(view.qMax || 1, view.scale + CONFIG.fps.step * 0.5); resize(); }
-}
 
 function update(dt) {
   if (Versus.held) { fxUpdate(dt); return; }
@@ -110,7 +100,7 @@ function update(dt) {
   fxUpdate(dt);
 }
 
-let lastRender = 0;
+let lastRender = 0, drawn = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (G.screen === 'error') return;
@@ -129,8 +119,7 @@ function frame(now) {
     pawUpdate(dt * ts);
     envUpdate(dt, G.phase === 'bake' && G.screen === 'play' ? 1 : 0);
     camUpdate(dt);
-    renderer.render(scene, camera);
-    if (G.screen === 'play') perfSample(dt);
+    if (G.screen !== 'intro' || drawn < 4) { drawn++; renderer.render(scene, camera); }
     fpsUpdate(dt);
   } catch (err) { showError(err && err.message ? err.message : 'error'); }
 }
@@ -141,7 +130,6 @@ custSet(0);
 cust.enter = 0;
 applySettings();
 refreshTexts();
-buildSettingsOnce();
 dbgBuild();
 selectCutter(0);
 setPhase('pull');

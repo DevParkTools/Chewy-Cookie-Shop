@@ -41,11 +41,11 @@ table.position.y = -0.02;
 table.receiveShadow = true;
 scene.add(table);
 
-const view = { w: 1, h: 1, pr: 1, scale: 1, user: 1 };
+const view = { w: 1, h: 1 };
 function resize() {
   const w = Math.max(160, window.innerWidth), h = Math.max(160, window.innerHeight);
   view.w = w; view.h = h;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.pixelRatioMax) * view.scale * view.user);
+  renderer.setPixelRatio(DPQuality.ratio);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const c = CONFIG.camera;
