@@ -82,6 +82,7 @@ function buildSettings() {
     act.appendChild(b);
   });
   body.appendChild(act);
+  Versus.rotateButton('btn sm', act.lastChild);
   refreshSettingsText();
 }
 function refreshSettingsText() {

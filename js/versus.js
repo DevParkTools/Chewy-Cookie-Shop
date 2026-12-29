@@ -14,3 +14,4 @@ Versus.setup({
   onExit: backToCover
 });
 Versus.button('btn', '⚔️ 꾹꾹이 대전', $('bCover'));
+Versus.rotateTitle($('intro'));
