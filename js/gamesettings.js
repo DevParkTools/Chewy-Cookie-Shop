@@ -8,6 +8,7 @@ DPSettings.setup({
     setRow('sound', 'range', '전체 소리', catSet, 'mv'),
     setRow('sound', 'range', '배경음', catSet, 'bv'),
     setRow('sound', 'range', '효과음', catSet, 'sv', { done: () => sfx('click') }),
+    setFlag('screen', '특수 효과', () => GFX, 'on', { hint: '꺼지면 화면이 단순해지고 배터리를 아낍니다' }),
     setFlag('screen', '화면 흔들림', catSet, 'shake'),
     setRow('screen', 'range', '효과 양', catSet, 'part', { step: .25 }),
     setFlag('screen', '그림자', catSet, 'shadow'),

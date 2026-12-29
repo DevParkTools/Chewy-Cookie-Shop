@@ -119,7 +119,7 @@ function frame(now) {
     pawUpdate(dt * ts);
     envUpdate(dt, G.phase === 'bake' && G.screen === 'play' ? 1 : 0);
     camUpdate(dt);
-    if (G.screen !== 'intro' || drawn < 4) { drawn++; renderer.render(scene, camera); }
+    if (G.screen !== 'intro' || drawn < 4) { drawn++; renderer.render(scene, camera); Look.post(dt); }
     fpsUpdate(dt);
   } catch (err) { showError(err && err.message ? err.message : 'error'); }
 }
